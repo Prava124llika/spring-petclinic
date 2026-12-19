@@ -1,0 +1,41 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t my-docker-app ./docker-project'
+            }
+        }
+
+        stage('Verify Image') {
+            steps {
+                sh 'docker images my-docker-app'
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                sh '''
+                docker rm -f my-docker-app 2>/dev/null || true
+                docker run -d --name my-docker-app -p 8081:80 my-docker-app
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh 'curl -f http://localhost:8081'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Docker CI/CD deployment successful!'
+        }
+        failure {
+            echo 'Docker CI/CD pipeline failed!'
+        }
+    }
+}
