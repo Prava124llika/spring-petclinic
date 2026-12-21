@@ -30,20 +30,16 @@ spec:
     spec:
       containers:
         - name: workload
-          image: dsyer/petclinic
+          image: 426187995592.dkr.ecr.ap-southeast-2.amazonaws.com/petclinic:v1
+          ports:
+            - name: http
+              containerPort: 8080
           env:
-            - name: SPRING_PROFILES_ACTIVE
-              value: postgres
-            - name: SERVICE_BINDING_ROOT
-              value: /bindings
             - name: SPRING_APPLICATION_JSON
               value: |
                 {
                   "management.endpoint.health.probes.add-additional-paths": true
                 }
-          ports:
-            - name: http
-              containerPort: 8080
           livenessProbe:
             httpGet:
               path: /livez
@@ -52,13 +48,3 @@ spec:
             httpGet:
               path: /readyz
               port: http
-          volumeMounts:
-            - mountPath: /bindings/secret
-              name: binding
-              readOnly: true
-      volumes:
-        - name: binding
-          projected:
-            sources:
-              - secret:
-                  name: demo-db
